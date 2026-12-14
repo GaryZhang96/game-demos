@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="《铁雨》三章机甲战役。使用电脑浏览器、键盘和鼠标直接试玩。"><title>铁雨  ·  IRON RAIN</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box;user-select:none}
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="《铁雨 · 余火》三章机甲战役。使用电脑浏览器、键盘和鼠标直接试玩。"><title>铁雨  A  ·  余火</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box;user-select:none}
 :root{color-scheme:dark;--amber:#ffb438;--ui:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;--mono:"Bahnschrift","Consolas",monospace;--size:min(1vw,1.88vh)}
 #world,#hud,body,html{width:100%;height:100%}
 body{background:#07131c;color:#f5f8fa;overflow:hidden;margin:0;font-family:var(--ui)}
@@ -158,6 +158,7 @@ input{accent-color:var(--amber);width:40%}
 .broadcast{display:grid;width:100%;grid-template-columns:5.22vh 1fr 1.6vh;gap:1.34vh;text-align:left;align-items:center;border-bottom:1px solid #7493a444;padding:1.35vh .52vh;color:#d8e7ef;font:500 1.65vh/1.62 var(--ui)}
 .broadcast:hover,.broadcast[aria-pressed=true]{background-color:#7cd4eb17}
 .broadcast .avatar{display:grid;place-items:center;width:5.22vh;height:5.22vh;background-size:200% 200%;font-size:2.6vh;color:#7cdefa;background-color:#172b3b}
+.broadcast .avatar canvas{display:block;position:static}
 .broadcast strong{font-size:1.6vh;color:#8ee1f1}
 .broadcast time{margin-left:1.2vh;font-size:1.48vh;color:#91a9b7}
 .broadcast::after{content:"▶";font-size:1.34vh;color:#a6ccdb}
@@ -175,7 +176,7 @@ input{accent-color:var(--amber);width:40%}
 <canvas id="world"></canvas><canvas id="hud"></canvas>
 <div id="menu" class="screen">
   <div id="art"></div><div class="shade"></div>
-  <div class="insignia"><svg aria-hidden="true" viewBox="0 0 49 36" fill="currentColor"><path d="M0 2h11l12 21v12h-6L0 2Zm49 0H38L26 23v12h6L49 2ZM16 2h17l-8.5 15z"/></svg><b>铁雨</b><span>IRON RAIN</span><i></i>整备机库</div>
+  <div class="insignia"><svg aria-hidden="true" viewBox="0 0 49 36" fill="currentColor"><path d="M0 2h11l12 21v12h-6L0 2Zm49 0H38L26 23v12h6L49 2ZM16 2h17l-8.5 15z"/></svg><b>铁雨</b><span>IRON RAIN</span><i></i> A  ／  余 火</div>
   <main>
     <div class="rosterHeading"><span>选择战甲</span><small>A　/　D</small></div>
     <nav id="roster" aria-label="选择战甲"></nav>
@@ -190,7 +191,7 @@ input{accent-color:var(--amber);width:40%}
       <button data-chapter="3" aria-pressed="false"><b>03</b><span>轨道突袭</span></button>
     </nav>
     <section class="opponent" id="oppRow"><b>对练机体</b><button id="foePrev" aria-label="上一个对手">‹</button><strong id="against">赤狐</strong><button id="foeNext" aria-label="下一个对手">›</button></section>
-    <section class="opponent" id="frontRow" hidden><b>编队任务</b><strong>突袭星际联邦总部</strong></section>
+    <section class="opponent" id="frontRow" hidden><b>编队任务</b><strong>切断封锁激光</strong></section>
     <div class="actions"><button class="launch" id="start"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M4 1 18 10 4 19Z"/></svg><span id="launchText">开始任务</span><div>››</div></button><button id="quick" title="跳过剧情，直接与所选机体进行一对一练习">直接对决</button></div>
   </main>
   <div id="rotate" role="region" aria-label="三维战甲预览"></div>
@@ -289,14 +290,14 @@ THE SOFTWARE.
     <h1><svg viewBox="0 0 49 36" aria-hidden="true"><path d="M0 2h11l12 21v12h-6L0 2Zm49 0H38L26 23v12h6L49 2ZM16 2h17l-8.5 15z"/></svg>铁雨<small>IRON RAIN</small></h1>
     <output id="percent">0%</output><p id="netStatus">正在连接七号机库</p>
     <progress id="transfer" aria-label="加载游戏" value="0" max="100"></progress>
-    <p>V6.0.0　·　请用电脑、键盘和鼠标游玩</p>
+    <p>V6.0.0 · 余火　·　请用电脑、键盘和鼠标游玩</p>
     <button id="retry" hidden>重新加载</button>
   </div>
 </div>
 <script>
 ;(()=>{
   const el=id=>document.getElementById(id)
-  const images=["./images/basin.png?v=8d7dbc7f541995e4","./images/bay.png?v=fd3fd25e51521c7e","./images/bulkhead.png?v=34081ddbae1ea2a5","./images/crew.png?v=e079ba5d25ee1bf5","./images/dawn.png?v=731ed1c9a4b60852","./images/deck.png?v=68ce8fb79d7f5163","./images/frame-0.png?v=816c7e237da0cee9","./images/frame-1.png?v=d7258b043ad2b7c6","./images/frame-2.png?v=1efe213db1fbfc2f","./images/frame-3.png?v=e87da12461861810","./images/frame-4.png?v=37eb82e7b57c34ae","./images/plates.png?v=1c1f580d4146eace","./images/station.png?v=af9244f284f4e8ca"],src="./game.js?v=b42578c2c8fafc11"
+  const images=["./images/basin.png?v=8d7dbc7f541995e4","./images/bay.png?v=fd3fd25e51521c7e","./images/bulkhead.png?v=34081ddbae1ea2a5","./images/crew.png?v=e079ba5d25ee1bf5","./images/dawn.png?v=731ed1c9a4b60852","./images/deck.png?v=68ce8fb79d7f5163","./images/frame-0.png?v=816c7e237da0cee9","./images/frame-1.png?v=d7258b043ad2b7c6","./images/frame-2.png?v=1efe213db1fbfc2f","./images/frame-3.png?v=e87da12461861810","./images/frame-4.png?v=37eb82e7b57c34ae","./images/plates.png?v=1c1f580d4146eace","./images/station.png?v=af9244f284f4e8ca"],src="./game.js?v=da295fe1e6b0c0ae"
   const layer=el('connect')
   el('menu').inert=true
   el('retry').onclick=()=>location.reload()
