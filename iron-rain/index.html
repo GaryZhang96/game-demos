@@ -296,11 +296,12 @@ THE SOFTWARE.
 <script>
 ;(()=>{
   const el=id=>document.getElementById(id)
-  const images=["./images/basin.png?v=8d7dbc7f541995e4","./images/bay.png?v=fd3fd25e51521c7e","./images/bulkhead.png?v=34081ddbae1ea2a5","./images/crew.png?v=e079ba5d25ee1bf5","./images/dawn.png?v=731ed1c9a4b60852","./images/deck.png?v=68ce8fb79d7f5163","./images/frame-0.png?v=816c7e237da0cee9","./images/frame-1.png?v=d7258b043ad2b7c6","./images/frame-2.png?v=1efe213db1fbfc2f","./images/frame-3.png?v=e87da12461861810","./images/frame-4.png?v=37eb82e7b57c34ae","./images/plates.png?v=1c1f580d4146eace","./images/station.png?v=af9244f284f4e8ca"],src="./game.js?v=1eceab7d2aef658b"
+  const images=["./images/basin.png?v=8d7dbc7f541995e4","./images/bay.png?v=fd3fd25e51521c7e","./images/bulkhead.png?v=34081ddbae1ea2a5","./images/crew.png?v=e079ba5d25ee1bf5","./images/dawn.png?v=731ed1c9a4b60852","./images/deck.png?v=68ce8fb79d7f5163","./images/frame-0.png?v=816c7e237da0cee9","./images/frame-1.png?v=d7258b043ad2b7c6","./images/frame-2.png?v=1efe213db1fbfc2f","./images/frame-3.png?v=e87da12461861810","./images/frame-4.png?v=37eb82e7b57c34ae","./images/plates.png?v=1c1f580d4146eace","./images/station.png?v=af9244f284f4e8ca"],src="./game.js?v=b42578c2c8fafc11"
   const layer=el('connect')
   el('menu').inert=true
   el('retry').onclick=()=>location.reload()
   let count=0,failed=false,timer
+  const textures=Object.create(null)
   function fail(message){
     clearTimeout(timer)
     failed=true
@@ -316,8 +317,15 @@ THE SOFTWARE.
     if(p===100){
       clearTimeout(timer)
       el('netStatus').textContent='正在启动机库'
-      el('menu').inert=false
-      layer.remove()
+      try{
+        globalThis.launchIronRain(textures)
+        delete globalThis.launchIronRain
+        el('menu').inert=false
+        layer.remove()
+      }catch(err){
+        fail('启动失败，请检查浏览器硬件加速设置后重试。')
+        console.error(err)
+      }
     }
   }
   if(!document.createElement('canvas').getContext('webgl2')){
@@ -326,13 +334,19 @@ THE SOFTWARE.
   }
   timer=setTimeout(()=>{el('netStatus').textContent='仍在加载，可以稍候或重试';el('retry').hidden=false},30000)
   const error=()=>fail('资源加载失败，请检查网络后重试。')
-  for(const url of images){
+  // Each resource is requested once. Retain its in-memory URL for late
+  // texture loads when the player enters another chapter.
+  async function prepare(url){
+    const response=await fetch(url)
+    if(!response.ok)throw Error('Image request failed')
+    const local=URL.createObjectURL(await response.blob())
     const img=new Image()
-    img.crossOrigin='anonymous'
-    img.onload=ready
-    img.onerror=error
-    img.src=url
+    img.src=local
+    await img.decode()
+    textures[url.slice(2).split('?')[0]]=local
+    ready()
   }
+  for(const url of images)prepare(url).catch(error)
   const game=document.createElement('script')
   game.onload=ready
   game.onerror=error
