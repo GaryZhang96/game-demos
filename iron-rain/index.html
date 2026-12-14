@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="《铁雨》三章机甲战役。使用电脑浏览器、键盘和鼠标直接试玩。"><title>铁雨  ·  IRON RAIN</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box;user-select:none}
+:root{color-scheme:dark;--amber:#ffb438;--ui:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;--mono:"Bahnschrift","Consolas",monospace;--size:min(1vw,1.88vh)}
+#world,#hud,body,html{width:100%;height:100%}
+body{background:#07131c;color:#f5f8fa;overflow:hidden;margin:0;font-family:var(--ui)}
+[hidden]{display:none!important}
+.screen,canvas,.shade,#art,.veil{position:absolute;inset:0;width:100%;height:100%}
+#hud,#drift{pointer-events:none}
+body.active{cursor:none}
+
+#menu{isolation:isolate;--bay:min(1vh, .625vw);--line:#9ec3d139;--soft:#aac0c9;--paper:#e7f1f2;--selected:#a4e6ef;font-size:calc(var(--bay)*1.8)}
+#art{position:absolute;inset:0;background:center/100% 100% no-repeat;z-index:-1}
+.shade{pointer-events:none;background:linear-gradient(90deg,#030a10f5 1%,#030c14ec 17%,#06111ad1 29%,#05101955 41%,transparent 56%),linear-gradient(0deg,#050b10cb,transparent 23%,transparent 88%,#08121ad1)}
+.insignia,.tools,.loc{position:absolute;display:flex;align-items:center;gap:12px;letter-spacing:.12em}
+.insignia{top:4.5%;left:4.65%;font-size:1.72em;color:var(--paper);font-weight:700}
+.insignia svg{width:1.25em;color:var(--amber)}
+.insignia b{font-weight:1000;font-style:italic;margin-left:.16em;letter-spacing:.09em}
+.insignia span{font:700 .582em var(--mono);letter-spacing:.21em;color:white}
+.insignia i{height:.81em;width:1px;background:#b9d6e352;margin:0 .18em 0 .12em}
+.insignia{font-size:1.13em}.insignia b{font-size:1.58em}.insignia span{font-size:.82em}.insignia svg{width:1.92em}
+.loc{font:500 .842em var(--ui);color:#bbccd3;bottom:4.9%;right:4.48%}
+.loc span{width:.47em;height:.47em;background:var(--amber);box-shadow:0 0 7px #ffbf5d}
+.tools{top:4.04%;right:4.32%;z-index:3}
+button{font-family:inherit;cursor:pointer;border:0;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;transition:background .16s,color .16s,transform .16s}
+button:focus-visible{outline:2px solid white;outline-offset:4px}
+.tools button{background:rgba(6,17,22,.58);height:clamp(35px,5vh,60px);aspect-ratio:1;border:1px solid #c8e3f557}
+.tools svg{width:70%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+#soundOff,.muted #soundOn{display:none}.muted #soundOff{display:block}
+
+button:disabled{cursor:wait;opacity:.68}
+#menu button:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
+button svg{width:1.1em}
+main{position:absolute;left:4.8%;top:13.6%;display:flex;width:min(31vw,48vh);flex-direction:column;align-items:stretch;--width:100%}
+.rosterHeading,.callsign,.identity,.actions,.mission,.opponent,.loadout,#testBench,.inspect{display:flex;align-items:center}
+.rosterHeading{font-weight:600;justify-content:space-between;font-size:.965em;letter-spacing:.15em}
+.rosterHeading small{font:.87em var(--mono);letter-spacing:.046em;color:var(--soft)}
+#roster{margin-top:1.19em;display:grid;gap:.41em;grid-template-columns:repeat(5,minmax(0,1fr))}
+#roster button{min-width:0;isolation:isolate;position:relative;background:#2a3b477a;border:1px solid #84969f5c;padding:0;flex-direction:column;align-items:stretch;overflow:hidden;height:6.55em}
+#roster button::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 52% 63%,#a9bbc463,transparent 71%)}
+#roster button[aria-pressed=true]{border-color:#f7af38;box-shadow:inset 0 -2px var(--amber);background:linear-gradient(0deg,#b57a26a8,#a8731d33)}
+#roster button:hover,#testBench button:hover,#quick:hover,#swap:hover,.opponent button:hover{background-color:#bed7e834}
+#roster img{height:4.44em;max-width:100%;object-fit:contain;pointer-events:none}
+#roster b{font-size:.97em;font-weight:600;padding:.34em 0 .32em;letter-spacing:.067em;background:#05101bc4}
+#roster [aria-pressed=true] b{background:#ffb53b;color:#141618}
+#roster button{font-size:.893em}
+.callsign{gap:1em;margin:2.45em 0 .64em;font:700 .926em var(--mono);letter-spacing:.215em;color:var(--selected)}
+.callsign b{color:var(--amber);letter-spacing:.138em}
+.callsign:after{content:"";height:1px;background:var(--line);flex:1}
+.identity{gap:1.4em;align-items:flex-end}
+h1{font-size:4.49em;margin:0 0 0 -.052em;line-height:1.11;font-weight:900;letter-spacing:.036em;font-style:italic}
+.identity strong{color:var(--selected);border-left:.168em solid currentColor;margin-bottom:.36em;padding-left:.71em;line-height:1.05;font-size:1.09em;letter-spacing:.14em}
+.meter{display:flex;gap:1.6em;margin:1.62em 0 1.54em}
+.meter>div{display:flex;align-items:center;flex:1;gap:.62em;color:var(--soft);font-size:.89em}
+.meter label{white-space:nowrap}
+.meter span{flex:1;height:.52em;background:linear-gradient(90deg,#dae8e8 var(--v),#adc7d537 var(--v));mask-image:repeating-linear-gradient(90deg,black 0,black calc(20% - 2px),transparent calc(20% - 2px),transparent 20%)}
+.loadout{margin-top:.19em;padding-top:1.52em;border-top:1px solid var(--line);gap:.86em}
+.loadout>div{flex:1;line-height:1}
+.loadout small{font-size:.803em;letter-spacing:.064em;color:var(--soft)}
+.loadout strong{display:block;font-size:1.09em;margin-top:.6em;font-weight:600;letter-spacing:.064em}
+.sigil{display:block;width:2.37em;height:2.37em;color:var(--selected)}
+.sigil svg{width:100%;height:100%}
+#skillDetail{font-size:.927em;min-height:3.19em;margin:1.06em 0 1.03em;letter-spacing:.023em;line-height:1.59;color:#bed1da}
+.mission,.opponent{height:3.26em;border-top:1px solid var(--line);gap:1.17em;font-size:.97em;letter-spacing:.061em}
+.opponent{border-bottom:1px solid var(--line)}
+.mission b,.opponent b{font-size:.92em;color:#adc1cb;letter-spacing:.083em;min-width:5.1em;font-weight:500}
+.mission span{margin-left:auto;font:600 1em var(--mono);color:#baced7;letter-spacing:.08em;white-space:nowrap}
+.opponent #foePrev{margin-left:auto}
+.opponent strong{min-width:6.9em;text-align:center}
+.opponent button,#swap{border:1px solid #bad7e34f;padding:0;color:#d9e6ea;background:#0616235e;height:1.68em;width:2.21em;line-height:1;font:500 1.01em var(--mono)}
+.opponent button{font-size:1.23em;width:1.8em;height:1.38em}
+#swap svg{width:1.24em}
+.actions{gap:.57em;margin-top:1.7em}
+.launch,.ghost{height:calc(var(--size)*3.9);font-weight:700;font-size:calc(var(--size)*1.35);letter-spacing:.13em;gap:1em}
+.launch{position:relative;background:var(--amber);color:#0f161a;clip-path:polygon(0 0,100% 0,100% 66%,93% 100%,0 100%)}
+.launch:hover,.tools button:hover{background:#ffcd71;color:#141c21}
+.launch:active,.ghost:active{transform:translateY(2px)}
+#start,#quick{height:calc(6.14 * var(--bay))}
+#start{flex:1;font-size:1.22em;padding-right:2em}
+#quick{font-size:.972em;font-weight:600;color:var(--paper);background:#192b36a6;letter-spacing:.087em;border:1px solid #9db4c458;width:7.69em}
+.launch div{position:absolute;right:10%;top:50%;transform:translateY(-56%);font:600 1.56em var(--mono);letter-spacing:-.106em}
+#rotate{position:absolute;left:37%;width:63%;top:9.2%;bottom:11%;cursor:grab;touch-action:none}
+#rotate:active{cursor:grabbing}
+.inspect{position:absolute;left:65.2%;transform:translateX(-50%);bottom:4.22%;gap:1.5em}
+#gesture{font-size:.847em;color:#c4d1d6;letter-spacing:.035em;white-space:nowrap;text-shadow:0 1px 5px black}
+#testBench{border:1px solid #a4c6d552;background:#06131cc2}
+#testBench button{height:2.54em;white-space:nowrap;border-left:1px solid #a4c6d542;font-size:.94em;padding:0 .96em}
+#testBench button:first-child{border:0}
+#testBench button[aria-pressed=true]{color:var(--amber);background:#d48c2228}
+.ghost{background:#06162390;border:1px solid #92aab559;font-weight:500}
+.ghost:hover{background:#bdeaff24;border-color:#adc5d6}
+.veil{background:#02090edb;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.panel{--width:100%;--size:clamp(10px,1.7vh,20px);width:min(92vw,56vh);padding:4vh;position:relative;background:linear-gradient(125deg,#162c39ed,#09131cef);border:1px solid #7b95ac44;border-top:3px solid var(--amber);max-height:96vh;overflow:auto}
+.panel small{font:600 1.48vh var(--mono);letter-spacing:.28em;color:var(--amber)}
+.panel h2{font-size:4vh;margin:.3vh 0 2.3vh;letter-spacing:.09em}
+.row{display:flex;justify-content:space-between;align-items:center;height:3.85vh;border-top:1px solid #7b95ac40;font-size:1.88vh;color:#ccdae1}
+kbd{color:#f4f8fa;font:600 1.8vh var(--ui);letter-spacing:.08em}
+input{accent-color:var(--amber);width:40%}
+.panel button{padding:0;justify-content:center;font-size:2vh;height:5.6vh}
+.panel .launch{margin-top:2.5vh}
+#summary{line-height:1.6;color:#cfdae5;font-size:1.92vh}
+#toast{position:absolute;left:50%;top:24.5%;transform:translateX(-50%);color:#fff;padding:10px 22px;background:#0c1b26cd;border-bottom:2px solid var(--amber);font-size:clamp(13px,1.8vh,22px);pointer-events:none}
+
+@media(max-aspect-ratio: 3/2){.loc{display:none}.inspect{left:68%}main{top:16%}}
+@media(max-aspect-ratio: 6/5){#menu{--bay:min(1vh,.75vw)}.insignia{gap:6px}main{width:35vw;top:18%}.inspect{gap:.8em;flex-direction:column}.rosterHeading small{display:none}.tools{gap:6px}#rotate{left:42%;width:58%}#roster button{font-size:.78em}}
+@media(max-aspect-ratio: 4/5){#menu{--bay:1.01vw}.tools button{height:6vw}.insignia{font-size:1.27em}main{top:15%;width:42%}.shade{background:linear-gradient(90deg,#050e17fa,#050d15c4 39%,transparent 66%)}.inspect{left:66%;bottom:7%;font-size:1.3em}.insignia span{display:none}#rotate{left:48%;width:52%}#roster button{font-size:.75em}.rosterHeading{font-size:1.2em}.loc{display:none}}
+@media(max-height:560px) and (min-aspect-ratio: 1/1){main{top:13%}.tools button{height:5vh}.tools{gap:6px}.loc{display:none}}
+@media(min-aspect-ratio: 2/1){main{left:7.2%}}
+#quality,#shake{background:#142430;color:#e6eef3;text-align:center;border:1px solid #53717e;font:600 1.73vh var(--ui);padding:.17em .6em;width:40%;cursor:pointer}
+#quality:focus-visible,#shake:focus-visible{outline:2px solid var(--amber)}
+#launchStatus{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:all;background:#020811b3}
+#launchStatus div{min-width:min(460px,72vw);padding:clamp(20px,4vh,46px);background:linear-gradient(124deg,#132631f7,#07131cfc);border:1px solid #7298a255}
+#launchStatus span{font:600 clamp(12px,1.7vh,19px) var(--mono);color:#9bc7d1;letter-spacing:.16em}
+#launchStatus strong{display:block;font-size:clamp(21px,3vh,33px);letter-spacing:.08em;margin:.29em 0 .9em}
+#launchStatus i{display:block;overflow:hidden;height:3px;background:#52677762}
+#launchStatus i:after{display:block;content:'';width:37%;height:100%;background:var(--amber);animation:scanning 1.55s cubic-bezier(.34,.01,.29,.99) infinite}
+@keyframes scanning{from{transform:translateX(-105%)}to{transform:translateX(276%)}}
+@media(prefers-reduced-motion:reduce){#launchStatus i:after{animation:none;width:100%}}
+#toast{z-index:10}
+#brief{max-width:min(31em,75vw);font:500 clamp(13px,1.72vh,20px)/1.65 var(--ui);color:#c8d8df;letter-spacing:.04em;margin:-.62em 0 1.34em}
+#frontRow strong{margin-left:auto;font-size:.972em;color:#d8e6ec;font-weight:500}
+/* Mission outcome keeps a sightline to the ferry and the convoy. */
+.panel-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh;margin-top:2.45vh}
+.panel-actions button{width:100%;min-width:0;min-height:5.7vh;font-weight:600;white-space:nowrap}
+.panel-actions .launch{grid-column:1/-1;margin:0;padding:0 3.1vh;letter-spacing:.1em}
+.panel-actions .launch::after{content:"";width:.6em;height:.6em;border-right:2px solid;border-top:2px solid;transform:rotate(45deg);position:absolute;right:7.25%}
+.panel-actions .ghost{color:#e2eaf0;font-size:1.73vh;letter-spacing:.068em}
+.panel-actions #again[hidden]+#back{grid-column:1/-1}
+.panel :focus-visible{outline:2px solid #89d7e1;outline-offset:2px}
+#summary .row{height:4.14vh}
+#summary kbd{font-size:1.9vh}
+#overlay[data-finish=clear]{backdrop-filter:none;place-items:center start;padding-left:5.1vw;background:linear-gradient(90deg,#020910ee 0%,#04121a9e 32%,#07101814 69%,#07121b23),linear-gradient(0deg,#020813aa,transparent 27%,transparent 84%,#04111e40)}
+#overlay[data-finish=clear] .panel{background:linear-gradient(128deg,#172a36f0,#06131ee0);box-shadow:0 3vh 8vh #0003}
+#overlay[data-finish=clear] .panel h2{letter-spacing:.055em;font-size:4.81vh;margin:.53vh 0 2.3vh}
+#overlay[data-finish=clear] .panel small{color:#ffcc72;letter-spacing:.173em;white-space:nowrap}
+@media(max-aspect-ratio:5/4){#overlay[data-finish=clear]{place-items:center;padding-left:0;background:#04101b95}}
+@media(max-aspect-ratio:3/4){.panel{padding:3vh 4vw}.panel-actions button{font-size:min(2vh,4vw)}.panel-actions .ghost{font-size:min(1.7vh,3.4vw)}.row{font-size:min(1.88vh,3.8vw)}}
+.chapterTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.37em;padding:.36em 0 .79em}
+.chapterTabs button{display:flex;align-items:center;justify-content:center;gap:.58em;position:relative;height:3.42em;border:1px solid #97b4c144;color:#c1d3dc;background:#05141f91;font:600 .89em var(--ui);letter-spacing:.029em;white-space:nowrap}
+.chapterTabs button b{font:600 1em var(--mono);color:var(--soft)}
+.chapterTabs button[aria-pressed=true]{color:#fff3d5;background:#e897241c;border-color:#ffb438aa}
+.chapterTabs button[aria-pressed=true] b{color:var(--amber)}
+.chapterTabs button[aria-pressed=true]::after{content:"";position:absolute;height:.19em;left:-1px;right:-1px;bottom:-1px;background:var(--amber)}
+.chapterTabs button:hover{background:#c2e7ff1a}
+.panel #guide .row{height:3.44vh;font-size:1.72vh}
+@media(max-aspect-ratio:6/5){.chapterTabs button{font-size:.821em;gap:.48em}}
+@media(max-aspect-ratio:4/5){.chapterTabs button{font-size:1em;gap:.35em}}
+/* The pause overlay also holds the chapter transcript. */
+.liveText{position:absolute;overflow:hidden;white-space:nowrap;clip-path:inset(50%);width:1px;height:1px}
+#records{position:absolute;right:4vh;top:4.33vh;color:var(--amber);font:600 1.63vh var(--ui);height:3.95vh;border:1px solid #bd995974;background:#c09f5b12;padding:0 .96em}
+#records:hover,#records[aria-expanded=true]{background:#e2b56330;color:#ffe5a1}
+#records:focus-visible,.broadcast:focus-visible{outline:2px solid #99deff;outline-offset:-2px}
+#radioObjective{font-size:1.7vh;color:#adf0ff;border-top:1px solid #6c96ad50;padding:1.3vh 0}
+#transcript small{font:500 max(12px,1.42vh) var(--ui);letter-spacing:0;color:#9abac9}
+#messages{overflow:auto;max-height:46vh;padding-right:.98vh;scrollbar-width:thin;scrollbar-color:#57717d transparent;font:500 1.615vh/1.58 var(--ui)}
+#messages h3{font-size:1.7vh;position:sticky;top:0;padding:.82vh 0;background:#152938;color:#ffcc7b;line-height:1.23;margin:0}
+.broadcast{display:grid;width:100%;grid-template-columns:5.22vh 1fr 1.6vh;gap:1.34vh;text-align:left;align-items:center;border-bottom:1px solid #7493a444;padding:1.35vh .52vh;color:#d8e7ef;font:500 1.65vh/1.62 var(--ui)}
+.broadcast:hover,.broadcast[aria-pressed=true]{background-color:#7cd4eb17}
+.broadcast .avatar{display:grid;place-items:center;width:5.22vh;height:5.22vh;background-size:200% 200%;font-size:2.6vh;color:#7cdefa;background-color:#172b3b}
+.broadcast strong{font-size:1.6vh;color:#8ee1f1}
+.broadcast time{margin-left:1.2vh;font-size:1.48vh;color:#91a9b7}
+.broadcast::after{content:"▶";font-size:1.34vh;color:#a6ccdb}
+.broadcast[aria-pressed=true]::after{content:"Ⅱ";color:var(--amber)}
+#overlay[data-finish=clear] #records{top:3.31vh;right:3vh}
+#overlay[data-finish=clear] #kicker{display:block;width:74%}
+@media(max-width:630px){#records{right:2vh}#overlay[data-finish=clear] #records{right:1.4vh}}
+
+
+
+
+
+</style></head>
+<body>
+<canvas id="world"></canvas><canvas id="hud"></canvas>
+<div id="menu" class="screen">
+  <div id="art"></div><div class="shade"></div>
+  <div class="insignia"><svg aria-hidden="true" viewBox="0 0 49 36" fill="currentColor"><path d="M0 2h11l12 21v12h-6L0 2Zm49 0H38L26 23v12h6L49 2ZM16 2h17l-8.5 15z"/></svg><b>铁雨</b><span>IRON RAIN</span><i></i>整备机库</div>
+  <main>
+    <div class="rosterHeading"><span>选择战甲</span><small>A　/　D</small></div>
+    <nav id="roster" aria-label="选择战甲"></nav>
+    <div class="callsign"><b id="serial">F–07</b><span id="callsign">PEREGRINE</span></div>
+    <div class="identity"><h1 id="frameName">游隼</h1><strong id="frameRole">高速突击</strong></div>
+    <div class="meter" id="metrics"></div>
+    <div class="loadout"><span class="sigil" id="fireGlyph"></span><div><small>主装备　/　1</small><strong id="weaponName">双弧脉冲</strong></div><span class="sigil" id="skillGlyph"></span><div><small>机体技能　/　E</small><strong id="skillName">矢量超频</strong></div></div>
+    <div id="skillDetail"></div>
+    <nav class="chapterTabs" aria-label="选择战役章节">
+      <button data-chapter="1" aria-pressed="true"><b>01</b><span id="chapterName">初次出勤</span></button>
+      <button data-chapter="2" aria-pressed="false"><b>02</b><span>夺回车队</span></button>
+      <button data-chapter="3" aria-pressed="false"><b>03</b><span>轨道突袭</span></button>
+    </nav>
+    <section class="opponent" id="oppRow"><b>对练机体</b><button id="foePrev" aria-label="上一个对手">‹</button><strong id="against">赤狐</strong><button id="foeNext" aria-label="下一个对手">›</button></section>
+    <section class="opponent" id="frontRow" hidden><b>编队任务</b><strong>突袭星际联邦总部</strong></section>
+    <div class="actions"><button class="launch" id="start"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M4 1 18 10 4 19Z"/></svg><span id="launchText">开始任务</span><div>››</div></button><button id="quick" title="跳过剧情，直接与所选机体进行一对一练习">直接对决</button></div>
+  </main>
+  <div id="rotate" role="region" aria-label="三维战甲预览"></div>
+  <div class="inspect"><span id="gesture">拖动旋转　·　滚轮缩放</span><div id="testBench">
+    <button data-act="move" title="横移、换向、制动">机动</button><button data-act="fire">试射</button><button data-act="skill">技能</button><button data-act="hit">受击</button><button data-act="reset" title="复位" aria-label="复位"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 3v7h7" stroke="currentColor" fill="none" stroke-width="2"/></svg></button>
+  </div></div>
+  <div class="loc"><span></span><div id="loc">新兵护送　/　北环货运线</div></div>
+</div>
+<div class="tools" id="tools">
+ <button id="manual" title="操作指南" aria-label="操作指南"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="15" rx="2"/><path d="M4 9h2m2 0h2m2 0h2m2 0h2M4 12h2m2 0h2m2 0h2m2 0h2M7 16h10"/></svg></button>
+ <button id="volume" aria-label="切换声音" title="切换声音  M"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor" stroke="none"/><path id="soundOn" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path id="soundOff" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+ <button id="screen" aria-label="切换全屏" title="全屏  F"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</div>
+<div class="veil" id="overlay" hidden>
+ <div class="panel">
+ <small id="kicker">PILOT HANDBOOK</small><h2 id="heading">操作指南</h2>
+ <button id="records" aria-expanded="false" aria-controls="transcript" hidden>电台记录　J</button>
+ <section id="transcript" hidden>
+  <div id="radioObjective"></div>
+  <div id="messages" aria-label="小队电台记录"></div>
+  <small>选择一条通讯可回听，再次选择即可停止。</small>
+ </section>
+ <div id="guide">
+   <div class="row"><span>接管 / 取放电池 / 登舱</span><kbd>E</kbd></div>
+   <div class="row"><span>跳过剧情</span><kbd>长按 G</kbd></div>
+   <div class="row"><span>战斗补给 · 靠近绿色电池</span><kbd>自动拾取</kbd></div>
+   <div class="row"><span>移动</span><kbd>W A S D</kbd></div>
+   <div class="row"><span>转向瞄准</span><kbd>鼠标移动</kbd></div>
+   <div class="row"><span>使用当前装备</span><kbd>按住左键</kbd></div>
+   <div class="row"><span id="skillHelp">机体技能</span><kbd>E</kbd></div>
+   <div class="row"><span>蜂群导弹 · 自动多目标锁定</span><kbd>X</kbd></div>
+   <div class="row"><span>展开护盾</span><kbd>按住右键</kbd></div>
+   <div class="row"><span>推进 / 持续加速</span><kbd>轻按 / 按住 Shift</kbd></div>
+   <div class="row"><span>切换装备</span><kbd>1 / 2 / 3 或滚轮</kbd></div>
+   <div class="row"><span>座舱 / 外部跟拍</span><kbd>V</kbd></div>
+   <div class="row"><span>提前散热</span><kbd>R</kbd></div>
+   <div class="row"><span>暂停 / 切换声音</span><kbd>Esc / M</kbd></div>
+   <div class="row"><span>天降震动</span><select id="shake" aria-label="天降震动"><option value="1">标准</option><option value=".35">减弱</option><option value="0">关闭</option></select></div>
+   <div class="row"><span>画面精度</span><select id="quality" aria-label="画面精度">
+     <option value="auto">自动</option><option value="sharp">精细</option><option value="fast">流畅</option>
+   </select></div>
+   <div class="row"><span>主音量</span><input id="gain" type="range" min="0" max="1" step=".01" value=".76" aria-label="主音量"></div>
+   <div class="row"><span>瞄准灵敏度</span><input id="sensitivity" type="range" min="0.25" max="2.5" step="0.05" value="1" aria-label="瞄准灵敏度"></div>
+ </div>
+ <div id="summary" hidden></div>
+ <div class="panel-actions">
+ <button class="launch" id="primary">返回</button>
+ <button class="ghost" id="again" hidden>重新挑战</button>
+ <button class="ghost" id="back" hidden>返回主菜单</button>
+ </div>
+ </div>
+</div>
+<div id="launchStatus" role="status" hidden>
+ <div><span id="loadFrame"></span><strong id="loadPhase">正在接入机体</strong><p id="brief"></p><i></i></div>
+</div>
+<div role="status" aria-live="polite" class="liveText" id="narration"></div>
+<div role="status" aria-live="polite" class="liveText" id="narrator"></div>
+<div role="status" id="toast" hidden></div>
+<!-- Three.js
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ --><style>
+#connect{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 80%,#193343,#08151f 60%,#050d14);display:grid;place-items:center;z-index:999}
+#connect>div{width:min(79vw,404px)}
+#connect h1{display:flex;align-items:center;gap:16px;font:italic 900 36px var(--ui);margin:0 0 32px}
+#connect h1 small{font:600 14px var(--mono);letter-spacing:.23em;color:#a3cbd8}
+#connect svg{width:45px;fill:var(--amber)}
+#connect p{font:14px/1.7 var(--ui);color:#bfd3df;margin:12px 0}
+#connect output{float:right;color:var(--amber);font-family:var(--mono)}
+#connect progress{display:block;width:100%;height:4px;background:#294958;border:none;accent-color:var(--amber)}
+#connect progress::-webkit-progress-bar{background:#294958}
+#connect progress::-webkit-progress-value{background:var(--amber);transition:width .18s}
+#connect button{padding:10px 18px;font:600 15px var(--ui);color:#08151f;background:var(--amber);cursor:pointer}
+</style>
+<div id="connect" role="status">
+  <div>
+    <h1><svg viewBox="0 0 49 36" aria-hidden="true"><path d="M0 2h11l12 21v12h-6L0 2Zm49 0H38L26 23v12h6L49 2ZM16 2h17l-8.5 15z"/></svg>铁雨<small>IRON RAIN</small></h1>
+    <output id="percent">0%</output><p id="netStatus">正在连接七号机库</p>
+    <progress id="transfer" aria-label="加载游戏" value="0" max="100"></progress>
+    <p>V6.0.0　·　请用电脑、键盘和鼠标游玩</p>
+    <button id="retry" hidden>重新加载</button>
+  </div>
+</div>
+<script>
+;(()=>{
+  const el=id=>document.getElementById(id)
+  const images=["./images/basin.png?v=8d7dbc7f541995e4","./images/bay.png?v=fd3fd25e51521c7e","./images/bulkhead.png?v=34081ddbae1ea2a5","./images/crew.png?v=e079ba5d25ee1bf5","./images/dawn.png?v=731ed1c9a4b60852","./images/deck.png?v=68ce8fb79d7f5163","./images/frame-0.png?v=816c7e237da0cee9","./images/frame-1.png?v=d7258b043ad2b7c6","./images/frame-2.png?v=1efe213db1fbfc2f","./images/frame-3.png?v=e87da12461861810","./images/frame-4.png?v=37eb82e7b57c34ae","./images/plates.png?v=1c1f580d4146eace","./images/station.png?v=af9244f284f4e8ca"],src="./game.js?v=1eceab7d2aef658b"
+  const layer=el('connect')
+  el('menu').inert=true
+  el('retry').onclick=()=>location.reload()
+  let count=0,failed=false,timer
+  function fail(message){
+    clearTimeout(timer)
+    failed=true
+    el('netStatus').textContent=message
+    el('retry').hidden=false
+    el('percent').hidden=el('transfer').hidden=true
+  }
+  function ready(){
+    if(failed)return
+    const p=Math.floor(++count*100/(images.length+1))
+    el('percent').textContent=p+'%'
+    el('transfer').value=p
+    if(p===100){
+      clearTimeout(timer)
+      el('netStatus').textContent='正在启动机库'
+      el('menu').inert=false
+      layer.remove()
+    }
+  }
+  if(!document.createElement('canvas').getContext('webgl2')){
+    fail('需要 WebGL 2。请在桌面浏览器中开启硬件加速后重试。')
+    return
+  }
+  timer=setTimeout(()=>{el('netStatus').textContent='仍在加载，可以稍候或重试';el('retry').hidden=false},30000)
+  const error=()=>fail('资源加载失败，请检查网络后重试。')
+  for(const url of images){
+    const img=new Image()
+    img.crossOrigin='anonymous'
+    img.onload=ready
+    img.onerror=error
+    img.src=url
+  }
+  const game=document.createElement('script')
+  game.onload=ready
+  game.onerror=error
+  game.src=src
+  document.body.appendChild(game)
+})()
+</script>
+
+</body></html>
